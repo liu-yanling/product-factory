@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品工厂 · 一句话需求到可点原型</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='17' font-family='sans-serif' fill='white' text-anchor='middle'%3E%E5%B7%A5%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">工</span>
+      <span class="brand-text">
+        <strong>产品工厂</strong>
+        <em>一句话需求 → 可点原型</em>
+      </span>
+    </a>
+    <div class="topbar-right">
+      <button class="pill" id="modelPill" title="当前模型">
+        <span class="dot"></span><span id="modelPillText">检查中…</span>
+      </button>
+      <button class="btn ghost sm" id="historyBtn">历史</button>
+      <button class="btn ghost sm" id="settingsBtn">设置模型</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <aside class="left" id="left">
+      <section class="card">
+        <div class="card-head">
+          <h2>要做什么</h2>
+          <span class="muted xs">一个功能点、一段 PRD、一句抱怨都行</span>
+        </div>
+        <textarea id="requirement" rows="5" spellcheck="false"
+          placeholder="例：给电商客服做一个 AI 工单助手，自动读工单写回复建议、盯超时，还能出周报。"></textarea>
+        <label class="engine-row hidden" id="engineRow">
+          <input type="checkbox" id="engineToggle">
+          <span>先用 agent-workshop 推方案<em id="engineHint">（多约 1–2 分钟 / ¥0.3）</em></span>
+        </label>
+        <div class="samples" id="samples">
+          <button class="chip" data-sample="做一个面向装修公司的 AI 报价助手：上传户型图，自动出主材清单和报价单">装修报价</button>
+          <button class="chip" data-sample="给小红书博主做 AI 选题助手：看爆款趋势，按人设生成选题和脚本">选题助手</button>
+          <button class="chip" data-sample="做一个 AI 会议纪要工具：录音上传后自动出决议、待办和负责人，能同步到飞书">会议纪要</button>
+        </div>
+        <div class="row">
+          <button class="btn primary grow" id="generate">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+            生成原型
+          </button>
+          <button class="btn" id="demoBtn">看示例</button>
+        </div>
+        <div class="hint">⌘ + Enter 开始 · 通常 1–3 分钟 · 生成后可直接点</div>
+        <button class="linky" id="demoMobile">看看手机端示例 →</button>
+      </section>
+
+      <section class="card hidden" id="clarifyCard">
+        <div class="card-head">
+          <h2>先确认几个点</h2>
+          <span class="muted xs">答完更准，也可以直接生成</span>
+        </div>
+        <div id="clarifyList" class="clarify-list"></div>
+        <div class="row">
+          <button class="btn primary grow" id="clarifyGo">按这些答案生成</button>
+          <button class="btn" id="clarifySkip">跳过</button>
+        </div>
+      </section>
+
+      <section class="card hidden" id="metaCard">
+        <div class="meta-top">
+          <div>
+            <div class="meta-name" id="metaName">—</div>
+            <div class="meta-tag" id="metaTag"></div>
+          </div>
+          <span class="tag" id="metaCat"></span>
+        </div>
+        <p class="meta-audience" id="metaAudience"></p>
+        <div class="meta-check" id="metaCheck"></div>
+        <div class="meta-usage" id="metaUsage"></div>
+        <div class="meta-usage" id="metaEngine"></div>
+        <div id="metaRisks"></div>
+      </section>
+
+      <section class="card hidden" id="pagesCard">
+        <div class="card-head">
+          <h2>页面</h2>
+          <span class="muted xs" id="pagesHint">点一行跳到那一页</span>
+        </div>
+        <ul class="pages" id="pagesList"></ul>
+      </section>
+
+      <section class="card hidden" id="reviseCard">
+        <div class="card-head">
+          <h2>哪里不对</h2>
+          <span class="muted xs">只改你选中的那一页</span>
+        </div>
+        <textarea id="reviseInput" rows="3" placeholder="例：把左侧列表换成卡片流；底部加一行批量操作；配色偏灰，加一点品牌蓝"></textarea>
+        <div class="row">
+          <select id="reviseTarget" class="select grow"></select>
+          <button class="btn" id="reviseBtn">让 AI 改</button>
+        </div>
+      </section>
+
+      <footer class="left-foot">
+        <span>本地运行 · Key 只在你电脑里</span>
+        <span>v1 · DeepSeek</span>
+      </footer>
+    </aside>
+
+    <section class="right">
+      <div class="toolbar">
+        <div class="tabs" id="tabs"></div>
+        <div class="tools">
+          <div class="seg" id="deviceSeg">
+            <button data-device="fit" class="on">自适应</button>
+            <button data-device="desktop">1280</button>
+            <button data-device="phone">390</button>
+          </div>
+          <button class="icon-btn" id="reloadBtn" title="重新载入">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+          </button>
+          <button class="btn sm hidden" id="kitBtn" title="把原型和需求写进 idea-to-launch-kit 的项目目录">写入 kit</button>
+          <a class="btn sm hidden" id="handoffBtn" download title="原型 + 需求 + 给编码 AI 的提示词">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+            交接包
+          </a>
+          <a class="btn sm hidden" id="exportBtn" download>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+            导出 HTML
+          </a>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="empty" id="empty">
+          <div class="empty-art">
+            <div class="ea-window">
+              <div class="ea-bar"><i></i><i></i><i></i></div>
+              <div class="ea-body">
+                <div class="ea-side"><b></b><b></b><b></b></div>
+                <div class="ea-main"><u></u><u class="w70"></u><div class="ea-cards"><s></s><s></s><s></s></div></div>
+              </div>
+            </div>
+            <div class="ea-float">AI</div>
+          </div>
+          <h3>左边写一句需求，右边就是一版能点的产品</h3>
+          <p>会先问 3–5 个关键问题，然后规划页面、写界面、接上 AI 交互。<br>不满意就点「哪里不对」——只改那一页。</p>
+          <div class="empty-steps">
+            <span><b>1</b> 说需求</span><span class="arrow">→</span>
+            <span><b>2</b> 答几问</span><span class="arrow">→</span>
+            <span><b>3</b> 点着看</span><span class="arrow">→</span>
+            <span><b>4</b> 导出 HTML</span>
+          </div>
+        </div>
+
+        <div class="frame-wrap hidden" id="frameWrap">
+          <iframe id="frame" title="原型预览" sandbox="allow-scripts allow-forms allow-popups allow-modals"></iframe>
+        </div>
+
+        <div class="progress hidden" id="progress">
+          <div class="progress-card">
+            <div class="progress-head">
+              <span class="spinner"></span>
+              <span id="progressTitle">正在生成原型</span>
+              <span class="muted xs" id="elapsed">0s</span>
+            </div>
+            <div class="progress-sub" id="progressSub">拆解需求中…</div>
+            <ul class="stages" id="stages"></ul>
+            <div class="progress-usage" id="progressUsage"></div>
+            <div class="progress-foot">
+              <span class="progress-tip">可以切走，关掉页面也会继续跑</span>
+              <button class="btn sm" id="cancelBtn">取消</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal hidden" id="settingsModal">
+  <div class="modal-backdrop" data-close-settings></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>设置</h3>
+      <button class="icon-btn" data-close-settings>✕</button>
+    </div>
+    <p class="muted sm">Key 只写在你本机的 <code>.env</code> 里，不会上传到别处。推荐 DeepSeek：便宜、国内直连、支持长输出。</p>
+    <label class="field">
+      <span>DeepSeek API Key</span>
+      <input id="keyInput" type="password" placeholder="sk-..." autocomplete="off">
+    </label>
+    <div class="row">
+      <button class="btn primary" id="saveKeyBtn">保存并测试</button>
+      <button class="btn" data-close-settings>关闭</button>
+    </div>
+    <div class="test-result hidden" id="testResult"></div>
+    <div class="engine-box">
+      <div class="engine-box-head">agent-workshop（可选）</div>
+      <p class="muted xs">装了它，生成前可以先推一版 PRD 和方案再落到页面上。需要 Python 3.10+。</p>
+      <label class="field">
+        <span>引擎目录</span>
+        <input id="enginePathInput" placeholder="/Users/你/agent-workshop" spellcheck="false">
+      </label>
+      <div class="row" style="margin-top:8px">
+        <label class="engine-enable"><input type="checkbox" id="engineEnable"> 启用</label>
+        <button class="btn sm" id="engineSaveBtn">保存并检测</button>
+        <span class="xs muted" id="engineStatus"></span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span>当前模型：<b id="modalModel">—</b></span>
+      <span>接口：<b id="modalBase">—</b></span>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="kitModal">
+  <div class="modal-backdrop" data-close-kit></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>写入 idea-to-launch-kit</h3>
+      <button class="icon-btn" data-close-kit>✕</button>
+    </div>
+    <p class="muted sm">把这版原型的「需求.md」「设计参考/原型.html」「给编码AI的提示词.md」写进 kit 的
+      <code>projects/&lt;产品名&gt;/</code> 目录，然后你就能按它的 6 个阶段开工。</p>
+    <label class="field">
+      <span>kit 文件夹路径（里面有 AGENTS.md）</span>
+      <input id="kitPathInput" placeholder="/Users/你/Downloads/idea-to-launch-kit" spellcheck="false">
+    </label>
+    <div class="row">
+      <button class="btn primary" id="kitWriteBtn">写入</button>
+      <button class="btn" data-close-kit>取消</button>
+    </div>
+    <div class="test-result hidden" id="kitResult"></div>
+    <div class="row hidden" id="kitOpenRow">
+      <button class="btn sm" id="kitOpenBtn">在 Finder 里打开</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="historyModal">
+  <div class="modal-backdrop" data-close-history></div>
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h3>历史原型</h3>
+      <button class="icon-btn" data-close-history>✕</button>
+    </div>
+    <div class="history-total" id="historyTotal"></div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<script src="/app.js"></script>
+</body>
+</html>

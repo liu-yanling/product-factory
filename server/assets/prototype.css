@@ -1,0 +1,32 @@
+:root { --pf-accent: #6366f1; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+[data-screen] { height: 100%; }
+.pf-screen { animation: pfIn .24s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes pfIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.pf-caret::after {
+  content: ""; display: inline-block; width: 2px; height: 1.05em; margin-left: 2px;
+  background: currentColor; vertical-align: -2px; animation: pfBlink 1s steps(1) infinite;
+}
+@keyframes pfBlink { 50% { opacity: 0; } }
+.pf-fade { animation: pfFade .22s ease both; }
+@keyframes pfFade { from { opacity: 0; } to { opacity: 1; } }
+.pf-busy { cursor: progress; }
+.pf-toast {
+  pointer-events: auto; padding: 8px 16px; border-radius: 999px; background: rgba(15, 23, 42, .92);
+  color: #fff; font-size: 13px; line-height: 1.4; box-shadow: 0 8px 24px rgba(15, 23, 42, .18);
+  animation: pfToastIn .22s ease both;
+}
+.pf-toast-out { animation: pfToastOut .24s ease both; }
+@keyframes pfToastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pfToastOut { to { opacity: 0; transform: translateY(6px); } }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, .28); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+input, textarea, select { font: inherit; }
+[contenteditable]:focus { outline: none; }

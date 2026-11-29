@@ -1,0 +1,7 @@
+node_modules/
+.env
+data/sessions/
+.DS_Store
+*.log
+.cache/
+data/engine/
