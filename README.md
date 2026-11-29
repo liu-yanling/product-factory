@@ -1,10 +1,35 @@
-# 产品工厂
+<p align="center">
+  <img src="docs/logo.png" alt="产品工厂 logo" width="128" />
+</p>
 
-**一句话需求 → 1–3 分钟 → 一版能点、能演示的高保真原型。**
+<h1 align="center">产品工厂</h1>
+
+<p align="center"><strong>一句话需求 → 1–3 分钟 → 一版能点、能演示的高保真原型。</strong></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-18%2B-43853d" alt="Node 18+">
+  <img src="https://img.shields.io/badge/deps-zero-0EA5E9" alt="zero dependencies">
+  <img src="https://img.shields.io/badge/runs-locally-8b5cf6" alt="runs locally">
+  <img src="https://img.shields.io/badge/output-single--file%20HTML-4F46E5" alt="single-file HTML">
+</p>
+
+## 这是什么
 
 给 AI 产品经理用的：拿到一个新功能点或需求，不用等排期、不用找设计、不用配环境，说一句话就能得到几个能点的页面，发给老板或者放进 PRD。
 
 > 要接手这个项目？先看 [产品交接文档](docs/产品交接文档.md)（账号/密钥/架构/技术债/路线图都在里面）。
+
+## 目录
+
+- [这是什么](#这是什么)
+- [30 秒开始](#30-秒开始)
+- [它怎么工作](#它怎么工作)
+- [三种产物](#三种产物)
+- [和你挑的那两个仓库的关系](#和你挑的那两个仓库的关系)
+- [交互协议](#交互协议想扩展生成能力时看这里)
+- [代码结构](#代码结构)
+- [测试](#测试)
+- [常见问题](#常见问题)
 
 - 本地运行，只监听 `127.0.0.1`，Key 和生成记录都在你自己电脑上
 - 单文件 HTML 输出，双击就能看，直接发给别人
@@ -189,7 +214,7 @@ BLUEPRINT_ENGINE_PATH=/Users/你/agent-workshop
 
 ---
 
-## 目录
+## 代码结构
 
 ```
 server/
